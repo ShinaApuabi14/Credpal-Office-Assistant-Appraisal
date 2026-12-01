@@ -326,68 +326,19 @@
     <!-- 3-5. Rating sections (rendered by JS) -->
     <div id="ratingSections"></div>
 
-    <!-- 6. Narrative -->
-    <section class="card" id="sec-review">
+    <!-- 6. Comments & sign-off -->
+    <section class="card" id="sec-signoff">
       <div class="card-head">
         <div class="step">06</div>
-        <div><h2>Performance Summary</h2><p>Your written assessment of the period</p></div>
+        <div><h2>Comments and Sign-off</h2><p>Staff feedback and your confirmation</p></div>
       </div>
       <div class="card-body">
         <div class="grid">
-          <div class="field">
-            <label for="strengths">Key Strengths<span class="req">*</span></label>
-            <textarea id="strengths" required placeholder="What does this person do especially well?"></textarea>
-            <div class="err-msg">Add at least one strength</div>
-          </div>
-          <div class="field">
-            <label for="improvements">Areas for Improvement<span class="req">*</span></label>
-            <textarea id="improvements" required placeholder="Where should they get better?"></textarea>
-            <div class="err-msg">Add at least one area to improve</div>
-          </div>
-          <div class="field">
-            <label for="achievements">Notable Contributions This Period</label>
-            <textarea id="achievements" placeholder="Extra effort, praise from colleagues, problems they solved"></textarea>
-          </div>
-          <div class="field">
-            <label for="goals">Goals for Next Period<span class="req">*</span></label>
-            <textarea id="goals" required placeholder="Two or three clear targets for the next review"></textarea>
-            <div class="err-msg">Set at least one goal</div>
-          </div>
-          <div class="field span-2">
-            <span class="label">Training Needs</span>
-            <div class="opt-grid" id="trainingGrid"></div>
-            <input type="text" id="trainingOther" placeholder="Other training (optional)" style="margin-top:10px;width:100%;font-family:var(--f-light);font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#FAFBFE;outline:none">
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. Recommendation & sign-off -->
-    <section class="card" id="sec-recommend">
-      <div class="card-head">
-        <div class="step">07</div>
-        <div><h2>Recommendation and Sign-off</h2><p>Your overall recommendation for this staff member</p></div>
-      </div>
-      <div class="card-body">
-        <div class="field" style="margin-bottom:18px">
-          <span class="label">Overall Recommendation<span class="req">*</span></span>
-          <div class="opt-grid" id="recGrid"></div>
-          <div class="err-msg" id="recErr" style="display:none">Choose a recommendation</div>
-        </div>
-        <div class="grid">
-          <div class="field span-2">
-            <label for="recNotes">Reason for Recommendation</label>
-            <textarea id="recNotes" placeholder="Briefly explain your recommendation"></textarea>
-          </div>
           <div class="field span-2">
             <label for="staffComments">Staff Member's Comments</label>
             <textarea id="staffComments" placeholder="Optional. Comments from the staff member after discussing this appraisal"></textarea>
           </div>
           <div class="field span-2">
-            <label class="opt" style="margin-bottom:12px">
-              <input type="checkbox" id="discussed">
-              <span>This appraisal has been discussed with the staff member</span>
-            </label>
             <label class="declare" id="declareBox">
               <input type="checkbox" id="declaration">
               <span>I confirm that this appraisal is a fair and honest assessment of the staff member's performance for the period stated above.</span>
@@ -495,10 +446,6 @@ const SECTIONS = [
   ]}
 ];
 
-const TRAINING = ['Customer and visitor service','Office hygiene and sanitation','Health and safety','Basic computer skills','Time management','Communication skills','Records and dispatch handling','Inventory and stock control'];
-
-const RECS = ['Retain at current level','Confirm appointment','Recommend for promotion','Recommend for salary review','Recommend for training','Place on performance improvement plan'];
-
 const ALL_ITEMS = SECTIONS.flatMap(s => s.items.map(i => ({...i, section:s})));
 const $ = id => document.getElementById(id);
 const form = $('appraisalForm');
@@ -567,9 +514,6 @@ function renderSections(){
 }
 
 function renderOptions(){
-  $('trainingGrid').innerHTML = TRAINING.map(t => `<label class="opt"><input type="checkbox" name="training" value="${t}"><span>${t}</span></label>`).join('');
-  $('recGrid').innerHTML = RECS.map(r => `<label class="opt"><input type="radio" name="recommendation" value="${r}"><span>${r}</span></label>`).join('');
-  $('recGrid').addEventListener('change', () => { $('recGrid').classList.remove('invalid'); $('recErr').style.display='none'; update(); });
   $('catBars').innerHTML = SECTIONS.map(s => `
     <div class="cat-row"><div class="top"><span>${s.title}</span><span id="cv_${s.id}">-</span></div>
     <div class="bar-bg"><div class="bar-fill" id="cb_${s.id}"></div></div></div>`).join('');
@@ -614,12 +558,11 @@ function update(){
     $('cb_' + sec.id).style.width = v === null ? '0' : (v / 5 * 100) + '%';
   });
   // overall completion for the top bar
-  const req = ['appraisalType','periodStart','periodEnd','appraiserName','appraiserRole','appraiserEmail','reviewDate','strengths','improvements','goals'];
+  const req = ['appraisalType','periodStart','periodEnd','appraiserName','appraiserRole','appraiserEmail','reviewDate'];
   let done = req.filter(id => $(id).value.trim()).length + s.count;
   if (form.querySelector('input[name="staff"]:checked')) done++;
-  if (form.querySelector('input[name="recommendation"]:checked')) done++;
   if ($('declaration').checked) done++;
-  const totalReq = req.length + ALL_ITEMS.length + 3;
+  const totalReq = req.length + ALL_ITEMS.length + 2;
   $('topBar').style.width = Math.round(done / totalReq * 100) + '%';
 }
 
@@ -644,11 +587,7 @@ function validate(){
     const bad = ratingOf(it.key) === null; row.classList.toggle('invalid', bad); if (bad) flag(row);
   });
 
-  ['strengths','improvements','goals'].forEach(id => {
-    const el = $(id); const bad = !el.value.trim(); setInvalid(el, bad); if (bad) flag(el);
-  });
 
-  if (!form.querySelector('input[name="recommendation"]:checked')) { $('recGrid').classList.add('invalid'); $('recErr').style.display='block'; flag($('recGrid')); }
   if (!$('declaration').checked) { $('declareBox').classList.add('invalid'); flag($('declareBox')); }
 
   if (first) { first.scrollIntoView({ behavior:'smooth', block:'center' }); toast('Some required fields are still empty. They are marked in red.', true); }
@@ -665,8 +604,6 @@ function makeRef(){
 
 function buildFields(ref){
   const s = scores();
-  const training = [...form.querySelectorAll('input[name="training"]:checked')].map(c => c.value);
-  if ($('trainingOther').value.trim()) training.push($('trainingOther').value.trim());
   const f = [
     ['Reference', ref],
     ['Submitted At', new Date().toLocaleString('en-GB', { timeZone:'Africa/Lagos' })],
@@ -687,15 +624,7 @@ function buildFields(ref){
   f.push(['Overall Avg (out of 5)', Number(s.avg.toFixed(2))]);
   f.push(['Overall Score (%)', s.pct]);
   f.push(['Grade', s.grade]);
-  f.push(['Key Strengths', $('strengths').value.trim()]);
-  f.push(['Areas for Improvement', $('improvements').value.trim()]);
-  f.push(['Notable Contributions', $('achievements').value.trim()]);
-  f.push(['Goals for Next Period', $('goals').value.trim()]);
-  f.push(['Training Needs', training.join(', ')]);
-  f.push(['Recommendation', form.querySelector('input[name="recommendation"]:checked').value]);
-  f.push(['Reason for Recommendation', $('recNotes').value.trim()]);
   f.push(['Staff Comments', $('staffComments').value.trim()]);
-  f.push(['Discussed With Staff', $('discussed').checked ? 'Yes' : 'No']);
   f.push(['Appraiser Declaration', 'Confirmed']);
   const notes = ALL_ITEMS.map(it => [it.label, $('n_' + it.key).value.trim()]).filter(([,v]) => v).map(([l,v]) => `${l}: ${v}`);
   f.push(['Rating Notes', notes.join(' | ')]);
