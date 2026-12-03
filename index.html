@@ -254,14 +254,14 @@
         <div class="staff-grid" id="staffGrid"></div>
         <div class="grid">
           <div class="field">
-            <label for="staffId">Staff ID</label>
-            <input type="text" id="staffId" placeholder="e.g. CP-0123">
-          </div>
-          <div class="field">
             <label for="designation">Designation</label>
             <input type="text" id="designation" value="Office Assistant">
           </div>
           <div class="field">
+            <label for="department">Department</label>
+            <input type="text" id="department" value="Office Assistance (Admin)">
+          </div>
+          <div class="field span-2">
             <label for="appraisalType">Appraisal Type<span class="req">*</span></label>
             <select id="appraisalType" required>
               <option value="">Select type</option>
@@ -272,10 +272,6 @@
               <option>Probation / Confirmation</option>
             </select>
             <div class="err-msg">Choose the appraisal type</div>
-          </div>
-          <div class="field">
-            <label for="department">Department</label>
-            <input type="text" id="department" value="Office Assistance (Admin)">
           </div>
           <div class="field">
             <label for="periodStart">Review Period Start<span class="req">*</span></label>
@@ -608,7 +604,6 @@ function buildFields(ref){
     ['Reference', ref],
     ['Submitted At', new Date().toLocaleString('en-GB', { timeZone:'Africa/Lagos' })],
     ['Staff Name', form.querySelector('input[name="staff"]:checked').value],
-    ['Staff ID', $('staffId').value.trim()],
     ['Designation', $('designation').value.trim()],
     ['Department', $('department').value.trim()],
     ['Appraisal Type', $('appraisalType').value],
